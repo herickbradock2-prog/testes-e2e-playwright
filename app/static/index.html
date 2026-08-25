@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarefas — aplicação de exemplo</title>
+  <link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+
+<!--
+  Marcação escrita para ser acessível *e*, por consequência, testável por papel.
+  Cada controle interativo é um elemento nativo (button, input, a) com nome
+  acessível estável — rótulo visível ou aria-label. Nenhum teste desta suíte
+  precisa conhecer uma classe CSS.
+-->
+
+<!-- ============================ TELA DE LOGIN ============================ -->
+<main id="tela-login" aria-labelledby="titulo-login">
+  <h1 id="titulo-login">Entrar no Tarefas</h1>
+  <p class="ajuda">Use <code>ana</code> / <code>senha123</code> para entrar.</p>
+
+  <form id="form-login" novalidate>
+    <div class="campo">
+      <label for="usuario">Usuário</label>
+      <input id="usuario" name="usuario" type="text" autocomplete="username">
+    </div>
+    <div class="campo">
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" autocomplete="current-password">
+    </div>
+    <button type="submit" class="primario">Entrar</button>
+  </form>
+
+  <p id="erro-login" role="alert" hidden></p>
+</main>
+
+<!-- ============================ TELA PRINCIPAL =========================== -->
+<div id="tela-painel" hidden>
+  <header class="topo">
+    <h1>Minhas tarefas</h1>
+    <p class="sessao">Sessão de <strong id="usuario-logado"></strong></p>
+    <button type="button" id="btn-sair">Sair</button>
+  </header>
+
+  <div role="tablist" aria-label="Seções do aplicativo" id="abas">
+    <button type="button" role="tab" id="aba-tarefas"   aria-controls="painel-tarefas"   aria-selected="true">Tarefas</button>
+    <button type="button" role="tab" id="aba-contato"   aria-controls="painel-contato"   aria-selected="false">Contato</button>
+    <button type="button" role="tab" id="aba-registros" aria-controls="painel-registros" aria-selected="false">Registros</button>
+  </div>
+
+  <!-- ------------------------------ TAREFAS ---------------------------- -->
+  <section role="tabpanel" id="painel-tarefas" aria-labelledby="aba-tarefas">
+
+    <!-- Estado de carregamento com atraso artificial do servidor. -->
+    <p id="carregando" role="status" aria-label="Carregando tarefas">Carregando tarefas…</p>
+
+    <!-- Caminho de falha da interface, usado pelo teste de interceptação. -->
+    <div id="falha-tarefas" hidden>
+      <p role="alert">Não foi possível carregar suas tarefas.</p>
+      <button type="button" id="btn-recarregar-tarefas">Tentar novamente</button>
+    </div>
+
+    <div id="conteudo-tarefas" hidden>
+      <form id="form-tarefa" novalidate>
+        <div class="campo">
+          <label for="nova-tarefa">Nova tarefa</label>
+          <input id="nova-tarefa" name="nova-tarefa" type="text" autocomplete="off">
+        </div>
+        <button type="submit" class="primario">Adicionar</button>
+      </form>
+      <p id="erro-tarefa" role="alert" hidden></p>
+
+      <div role="group" aria-label="Filtro de tarefas" id="filtros">
+        <button type="button" data-filtro="todas"      aria-pressed="true">Todas</button>
+        <button type="button" data-filtro="pendentes"  aria-pressed="false">Pendentes</button>
+        <button type="button" data-filtro="concluidas" aria-pressed="false">Concluídas</button>
+      </div>
+
+      <ul id="lista-tarefas" aria-label="Lista de tarefas"></ul>
+      <p id="lista-vazia" hidden>Nenhuma tarefa neste filtro.</p>
+      <p id="contador" role="status" aria-label="Resumo das tarefas"></p>
+    </div>
+  </section>
+
+  <!-- ------------------------------ CONTATO ---------------------------- -->
+  <section role="tabpanel" id="painel-contato" aria-labelledby="aba-contato" hidden>
+    <h2>Fale com a equipe</h2>
+
+    <form id="form-contato" novalidate>
+      <div class="campo">
+        <label for="c-nome">Nome completo</label>
+        <input id="c-nome" name="nome" type="text" aria-describedby="erro-nome">
+        <p id="erro-nome" role="alert" hidden></p>
+      </div>
+      <div class="campo">
+        <label for="c-email">E-mail</label>
+        <input id="c-email" name="email" type="email" aria-describedby="erro-email">
+        <p id="erro-email" role="alert" hidden></p>
+      </div>
+      <div class="campo">
+        <label for="c-idade">Idade</label>
+        <input id="c-idade" name="idade" type="number" aria-describedby="erro-idade">
+        <p id="erro-idade" role="alert" hidden></p>
+      </div>
+      <div class="campo">
+        <label for="c-mensagem">Mensagem</label>
+        <textarea id="c-mensagem" name="mensagem" rows="4" aria-describedby="erro-mensagem"></textarea>
+        <p id="erro-mensagem" role="alert" hidden></p>
+      </div>
+      <button type="submit" class="primario">Enviar mensagem</button>
+    </form>
+
+    <p id="sucesso-contato" role="status" aria-label="Confirmação de envio" hidden></p>
+    <p id="falha-contato" role="alert" hidden></p>
+  </section>
+
+  <!-- ----------------------------- REGISTROS --------------------------- -->
+  <section role="tabpanel" id="painel-registros" aria-labelledby="aba-registros" hidden>
+    <h2>Registros de vendas</h2>
+
+    <table aria-label="Registros de vendas">
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Cidade</th>
+          <th scope="col">Valor</th>
+        </tr>
+      </thead>
+      <tbody id="corpo-registros"></tbody>
+    </table>
+
+    <p id="falha-registros" role="alert" hidden>Não foi possível carregar os registros.</p>
+
+    <nav aria-label="Paginação dos registros" id="paginacao">
+      <button type="button" id="btn-anterior">Anterior</button>
+      <span id="indicador-pagina" role="status" aria-label="Página atual"></span>
+      <button type="button" id="btn-proxima">Próxima</button>
+    </nav>
+  </section>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
