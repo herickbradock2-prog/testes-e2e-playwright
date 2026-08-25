@@ -1,0 +1,8 @@
+# Dependências da suíte. A aplicação de exemplo (app/) não depende de nada
+# além da biblioteca padrão do Python — por isso não aparece aqui.
+
+playwright==1.56.0
+pytest==9.1.1
+
+# Execução em paralelo (`pytest -n auto`).
+pytest-xdist==3.8.0
